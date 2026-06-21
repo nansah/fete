@@ -82,8 +82,8 @@ export default function Guests() {
           {!search && <button className="btn-primary" style={{ marginTop:16 }} onClick={()=>setShowModal(true)}><Plus size={14}/> Add Guest</button>}
         </div>
       ) : (
-        <div className="card" style={{ overflow:'hidden' }}>
-          <table className="data-table">
+        <div className="card" style={{ overflow: "hidden" }}>
+          <div style={{overflowX:'auto'}}><table className="data-table" style={{minWidth:580}}>
             <thead><tr><th>Name</th><th>Email</th><th>RSVP</th><th>Dietary</th><th>Table</th><th>+1</th><th></th></tr></thead>
             <tbody>
               {filtered.map(g=>(
@@ -110,7 +110,7 @@ export default function Guests() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
 

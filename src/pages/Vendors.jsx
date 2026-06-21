@@ -62,7 +62,8 @@ export default function Vendors() {
         </div>
       ) : (
         <div className="card" style={{ overflow:'hidden' }}>
-          <table className="data-table">
+        <div style={{overflowX:'auto'}}>
+          <table className="data-table" style={{minWidth:640}}>
             <thead><tr><th>Vendor</th><th>Category</th><th>Email</th><th>Phone</th><th>Price</th><th>Status</th><th>Notes</th><th></th></tr></thead>
             <tbody>
               {filtered.map(v=>(
@@ -84,6 +85,7 @@ export default function Vendors() {
               ))}
             </tbody>
           </table>
+        </div>
         </div>
       )}
 

@@ -74,7 +74,8 @@ export default function Budget() {
         </div>
       ) : (
         <div className="card" style={{ overflow:'hidden' }}>
-          <table className="data-table">
+          <div style={{overflowX:'auto'}}>
+          <table className="data-table" style={{minWidth:520}}>
             <thead>
               <tr><th>Category</th><th>Budgeted</th><th>Spent</th><th>Remaining</th><th>Progress</th><th></th></tr>
             </thead>
@@ -108,6 +109,7 @@ export default function Budget() {
               })}
             </tbody>
           </table>
+          </div>
         </div>
       )}
 

@@ -165,7 +165,7 @@ function AppShell() {
       <Sidebar />
 
       {/* Mobile backdrop */}
-      {sidebarOpen && <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />}
+      {sidebarOpen && <div className="sidebar-backdrop visible" onClick={() => setSidebarOpen(false)} />}
 
       <div className="main-content">
         {/* Desktop topbar */}

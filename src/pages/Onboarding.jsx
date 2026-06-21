@@ -47,7 +47,7 @@ export default function Onboarding() {
           <p style={{ color: '#9b7a88', fontSize: 14, lineHeight: 1.7 }}>
             Your planning journey begins now. We've created a sample event to help you explore Fête.
           </p>
-          <div style={{ marginTop: 28, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="onboarding-feature-grid" style={{ marginTop: 28, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {['Smart Checklists', 'Budget Tracking', 'Guest Lists', 'Vendor Hub', 'Inspiration Board', 'Event Notes'].map(f => (
               <div key={f} style={{ background: '#FFF7F2', border: '1px solid #f0dce4', borderRadius: 10, padding: '12px 10px', fontSize: 12, fontWeight: 600, color: '#A4547A', textAlign: 'center' }}>
                 ✦ {f}

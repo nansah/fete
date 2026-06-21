@@ -57,7 +57,7 @@ export function Inspiration() {
           <div style={{ fontSize:12, fontWeight:700, letterSpacing:1.5, textTransform:'uppercase', color:'#9b7a88', marginBottom:14, display:'flex', alignItems:'center', gap:10 }}>
             {tag} <span style={{ background:'#F7E7EB', color:'#A4547A', padding:'2px 8px', borderRadius:10, fontSize:11 }}>{board.filter(i=>i.tag===tag).length}</span>
           </div>
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:16 }}>
+          <div className="inspo-grid" style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(180px, 1fr))', gap:14 }}>
             {board.filter(i=>i.tag===tag).map(item=>(
               <div key={item.id} style={{ position:'relative', borderRadius:12, overflow:'hidden', background:'#f0dce4', aspectRatio:'1', boxShadow:'0 2px 12px rgba(164,84,122,0.12)', transition:'transform 0.2s' }}
                 onMouseEnter={e=>e.currentTarget.style.transform='scale(1.02)'}
@@ -118,7 +118,7 @@ export function Notes() {
       <div className="card" style={{ padding:28 }}>
         <textarea value={note} onChange={e=>setEventNotes(p=>({...p,[activeEvent.id]:e.target.value}))}
           placeholder={`Notes for ${activeEvent.name}…\n\nUse this space for anything — vendor contacts, ceremony ideas, seating plans, timelines, special moments to remember, or personal reflections.`}
-          style={{ width:'100%', minHeight:520, border:'none', outline:'none', fontSize:15, lineHeight:1.9, color:'#2d1a24', fontFamily:"'Montserrat', sans-serif", resize:'none', background:'transparent' }}/>
+          className="notes-textarea" style={{ width:'100%', minHeight:520, border:'none', outline:'none', fontSize:15, lineHeight:1.9, color:'#2d1a24', fontFamily:"'Montserrat', sans-serif", resize:'none', background:'transparent' }}/>
       </div>
     </div>
   );
@@ -199,7 +199,7 @@ export function Profile({ setPage }) {
   return (
     <div className="page-content">
       <h2 style={{ fontFamily:"'Playfair Display', serif", fontSize:28, color:'#A4547A', fontStyle:'italic', marginBottom:24 }}>Profile</h2>
-      <div className="two-col" style={{ alignItems:'start' }}>
+      <div className="two-col" style={{ alignItems:'start', marginTop:0 }}>
         <div>
           <div className="card" style={{ padding:28, marginBottom:20 }}>
             <div style={{ display:'flex', alignItems:'center', gap:20, marginBottom:24 }}>
