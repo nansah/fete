@@ -24,20 +24,7 @@ export function AppProvider({ children }) {
   const [user, setUser] = useState(() => load('fete_user', null));
   const [events, setEvents] = useState(() => load('fete_events', [SAMPLE_EVENT]));
   const [activeEventId, setActiveEventId] = useState(() => load('fete_activeEvent', 'evt_1'));
-  const [checklists, setChecklists] = useState(() => load('fete_checklists', {
-    evt_1: [
-      { id: 'c1', text: 'Set budget', done: true, phase: '12-9 Months Before' },
-      { id: 'c2', text: 'Create guest list', done: true, phase: '12-9 Months Before' },
-      { id: 'c3', text: 'Choose venue', done: false, phase: '12-9 Months Before' },
-      { id: 'c4', text: 'Book officiant', done: false, phase: '12-9 Months Before' },
-      { id: 'c5', text: 'Research photographers', done: false, phase: '8-6 Months Before' },
-      { id: 'c6', text: 'Send save-the-dates', done: false, phase: '8-6 Months Before' },
-      { id: 'c7', text: 'Book caterer', done: false, phase: '8-6 Months Before' },
-      { id: 'c8', text: 'Order wedding dress', done: false, phase: '5-3 Months Before' },
-      { id: 'c9', text: 'Book florist', done: false, phase: '5-3 Months Before' },
-      { id: 'c10', text: 'Send formal invitations', done: false, phase: '2-1 Months Before' },
-    ]
-  }));
+  const [checklists, setChecklists] = useState(() => load('fete_checklists', { evt_1: [] }));
   const [budgets, setBudgets] = useState(() => load('fete_budgets', {
     evt_1: [
       { id: 'b1', category: 'Venue', budgeted: 4000, spent: 3800 },
