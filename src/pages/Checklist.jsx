@@ -19,7 +19,6 @@ export default function Checklist() {
   const [generating,   setGenerating]     = useState(false);
   const [genError,     setGenError]       = useState('');
   const [genDesc,      setGenDesc]        = useState('');
-  const [apiKey,       setApiKey]         = useState(() => localStorage.getItem('fete_apikey') || '');
 
   if (!activeEvent) {
     return (
@@ -61,58 +60,29 @@ export default function Checklist() {
   }
 
   async function generateChecklist() {
-    if (!apiKey.trim()) { setGenError('Please enter your Anthropic API key above.'); return; }
-    localStorage.setItem('fete_apikey', apiKey.trim());
     setGenerating(true);
     setGenError('');
-
-    const prompt = `You are an expert event planner. Create a comprehensive planning checklist.
-
-Event: ${activeEvent.name}
-Type: ${activeEvent.type || 'Not specified'}
-Date: ${activeEvent.date || 'Not specified'}
-Venue: ${activeEvent.venue || 'Not specified'}
-Guests: ${activeEvent.guestCount || 'Not specified'}
-Notes: ${genDesc || activeEvent.notes || 'None'}
-
-Return ONLY a raw JSON array — no markdown, no backticks, no explanation:
-[{"category":"Category Name","task":"Specific actionable task"},...]
-
-- 22-28 tasks across 5-7 categories
-- Tasks must be specific and actionable
-- Tailor everything to the event type`;
-
     try {
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
+      const res = await fetch('/api/generate-checklist', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey.trim(),
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-allow-browser': 'true',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 2000,
-          messages: [{ role: 'user', content: prompt }],
+          eventName:   activeEvent.name,
+          eventType:   activeEvent.type,
+          eventDate:   activeEvent.date,
+          venue:       activeEvent.venue,
+          guestCount:  activeEvent.guestCount,
+          description: genDesc || activeEvent.notes || '',
         }),
       });
-
       const data = await res.json();
-      if (data.error) throw new Error(data.error.message);
-
-      const text  = data.content?.find(b => b.type === 'text')?.text || '';
-      const clean = text.replace(/```json|```/g, '').trim();
-      const items = JSON.parse(clean);
-      if (!Array.isArray(items)) throw new Error('Unexpected response format');
-
-      const newTasks = items.map((item, i) => ({
+      if (!res.ok || data.error) throw new Error(data.error || 'Failed to generate checklist');
+      const newTasks = data.items.map((item, i) => ({
         id:    'ai_' + Date.now() + '_' + i,
         text:  item.task,
         phase: item.category,
         done:  false,
       }));
-
       setChecklists(p => ({ ...p, [activeEvent.id]: [...(p[activeEvent.id] || []), ...newTasks] }));
       setShowGenModal(false);
       setGenDesc('');
@@ -293,23 +263,6 @@ Return ONLY a raw JSON array — no markdown, no backticks, no explanation:
                 <span>Venue: <strong style={{ color:'#2d1a24' }}>{activeEvent.venue||'—'}</strong></span>
                 <span>Guests: <strong style={{ color:'#2d1a24' }}>{activeEvent.guestCount||'—'}</strong></span>
               </div>
-            </div>
-
-            {/* API Key */}
-            <div style={{ marginBottom:16 }}>
-              <label className="input-label">Anthropic API Key</label>
-              <input
-                className="input-field"
-                type="password"
-                placeholder="sk-ant-..."
-                value={apiKey}
-                onChange={e => setApiKey(e.target.value)}
-                disabled={generating}
-              />
-              <p style={{ fontSize:11, color:'#9b7a88', marginTop:5, lineHeight:1.5 }}>
-                Your key is stored locally and never sent anywhere except Anthropic. Get one at{' '}
-                <a href="https://console.anthropic.com" target="_blank" rel="noreferrer" style={{ color:'#A4547A' }}>console.anthropic.com</a>.
-              </p>
             </div>
 
             {/* Extra context */}
