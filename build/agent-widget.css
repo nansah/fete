@@ -1,0 +1,184 @@
+#fete-agent-launcher {
+  position: fixed;
+  right: 22px;
+  bottom: 92px;
+  z-index: 9998;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #A4547A, #8a3d62);
+  color: #fff;
+  box-shadow: 0 10px 32px rgba(164,84,122,0.42);
+  padding: 13px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: Montserrat, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+#fete-agent-panel {
+  position: fixed;
+  right: 22px;
+  bottom: 154px;
+  z-index: 9999;
+  width: min(420px, calc(100vw - 28px));
+  max-height: min(680px, calc(100vh - 190px));
+  background: #fff;
+  border: 1px solid #f0dce4;
+  border-radius: 18px;
+  box-shadow: 0 22px 70px rgba(45,26,36,0.28);
+  display: none;
+  overflow: hidden;
+  font-family: Montserrat, Arial, sans-serif;
+  color: #2d1a24;
+}
+
+#fete-agent-panel.open {
+  display: flex;
+  flex-direction: column;
+}
+
+.fete-agent-head {
+  background: linear-gradient(135deg, #A4547A, #8a3d62);
+  color: #fff;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fete-agent-head h3 {
+  margin: 0 0 3px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+}
+
+.fete-agent-head p {
+  margin: 0;
+  color: rgba(255,255,255,0.78);
+  font-size: 12px;
+}
+
+.fete-agent-close {
+  border: 0;
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.fete-agent-summary {
+  padding: 13px 16px;
+  background: #fdf8fa;
+  border-bottom: 1px solid #f0dce4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 12px;
+  color: #9b7a88;
+}
+
+.fete-agent-summary strong {
+  display: block;
+  color: #2d1a24;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.fete-agent-messages {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 240px;
+}
+
+.fete-agent-msg {
+  max-width: 88%;
+  border-radius: 15px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fete-agent-msg.agent {
+  align-self: flex-start;
+  background: #F7E7EB;
+}
+
+.fete-agent-msg.user {
+  align-self: flex-end;
+  background: #A4547A;
+  color: #fff;
+}
+
+.fete-agent-quick {
+  padding: 0 14px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.fete-agent-quick button {
+  border: 1px solid #f0dce4;
+  background: #fff;
+  color: #A4547A;
+  border-radius: 999px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fete-agent-form {
+  border-top: 1px solid #f0dce4;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 1fr 42px;
+  gap: 8px;
+}
+
+.fete-agent-form input {
+  min-width: 0;
+  border: 1.5px solid #f0dce4;
+  border-radius: 999px;
+  background: #FFF7F2;
+  padding: 11px 14px;
+  font-size: 13px;
+  outline: none;
+}
+
+.fete-agent-form input:focus {
+  background: #fff;
+  border-color: #A4547A;
+}
+
+.fete-agent-form button {
+  border: 0;
+  border-radius: 50%;
+  background: #A4547A;
+  color: #fff;
+  font-size: 18px;
+}
+
+@media (max-width: 700px) {
+  #fete-agent-launcher {
+    right: 14px;
+    bottom: 88px;
+    padding: 12px 14px;
+  }
+
+  #fete-agent-panel {
+    left: 10px;
+    right: 10px;
+    bottom: 148px;
+    width: auto;
+    max-height: calc(100vh - 170px);
+  }
+}

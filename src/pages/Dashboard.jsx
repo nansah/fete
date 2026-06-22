@@ -1,5 +1,5 @@
 import { useApp } from '../context/AppContext';
-import { Calendar, Users, DollarSign, ChevronRight, MapPin, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Bot, Calendar, Users, DollarSign, ChevronRight, MapPin, CheckCircle2, TrendingUp } from 'lucide-react';
 
 function fmtDate(d) { if(!d) return 'No date set'; return new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }
 function daysUntil(d) { if(!d) return null; return Math.ceil((new Date(d)-new Date())/86400000); }
@@ -54,6 +54,7 @@ export default function Dashboard({ setPage }) {
       {/* Stats */}
       <div className="stats-grid" style={{marginBottom:24}}>
         {[
+          {label:'AI Planner',val:'Chat',sub:'update this event',icon:<Bot size={16} color="#A4547A"/>,page:'agent'},
           {label:'Budget Spent',val:`$${totalSpent.toLocaleString()}`,sub:`of $${totalBudget.toLocaleString()}`,icon:<DollarSign size={16} color="#A4547A"/>,page:'budget'},
           {label:'Guests',val:guestList.length,sub:`${confirmed} confirmed`,icon:<Users size={16} color="#A4547A"/>,page:'guests'},
           {label:'Vendors',val:vendorList.length,sub:`${booked} booked`,icon:<TrendingUp size={16} color="#A4547A"/>,page:'vendors'},

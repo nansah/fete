@@ -107,6 +107,7 @@ export default function Home({ setPage }) {
           </h3>
           <div className="quick-access-grid" style={{display:'grid',gridTemplateColumns:'repeat(6,1fr)',gap:10}}>
             {[
+              {icon:'✦',label:'AI Planner',page:'agent'},
               {icon:'☑',label:'Checklist',page:'checklist'},
               {icon:'💰',label:'Budget',page:'budget'},
               {icon:'👥',label:'Guests',page:'guests'},
