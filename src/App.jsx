@@ -5,6 +5,7 @@ import Onboarding from './pages/Onboarding';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Checklist from './pages/Checklist';
+import PlannerAgent from './pages/PlannerAgent';
 import Budget from './pages/Budget';
 import Guests from './pages/Guests';
 import Vendors from './pages/Vendors';
@@ -12,7 +13,7 @@ import { Inspiration, Notes, Notifications, Profile, SettingsPage } from './page
 import {
   Home as HomeIcon, CheckSquare, Users, Heart, User,
   DollarSign, ShoppingBag, FileText, Bell, Settings,
-  LayoutDashboard, Menu, X, Plus, ChevronDown
+  LayoutDashboard, Menu, X, Plus, ChevronDown, Bot
 } from 'lucide-react';
 import CreateEventModal from './components/CreateEventModal';
 import './index.css';
@@ -20,6 +21,7 @@ import './index.css';
 const NAV = [
   { id: 'home',          label: 'Home',          icon: HomeIcon,       section: 'main' },
   { id: 'dashboard',     label: 'Dashboard',      icon: LayoutDashboard,section: 'event' },
+  { id: 'agent',         label: 'AI Planner',     icon: Bot,            section: 'event' },
   { id: 'checklist',     label: 'Checklist',      icon: CheckSquare,    section: 'event' },
   { id: 'budget',        label: 'Budget',         icon: DollarSign,     section: 'event' },
   { id: 'guests',        label: 'Guest List',     icon: Users,          section: 'event' },
@@ -31,9 +33,9 @@ const NAV = [
   { id: 'settings',      label: 'Settings',       icon: Settings,       section: 'account' },
 ];
 
-const BOTTOM_NAV = ['home', 'checklist', 'guests', 'inspiration', 'profile'];
+const BOTTOM_NAV = ['home', 'agent', 'checklist', 'guests', 'profile'];
 const PAGE_TITLES = {
-  home: 'My Events', dashboard: 'Dashboard', checklist: 'Checklist',
+  home: 'My Events', dashboard: 'Dashboard', agent: 'AI Planner', checklist: 'Checklist',
   budget: 'Budget Tracker', guests: 'Guest List', vendors: 'Vendors',
   inspiration: 'Inspiration Board', notes: 'Event Notes',
   notifications: 'Reminders', profile: 'Profile', settings: 'Settings',
@@ -63,6 +65,7 @@ function AppShell() {
     switch (page) {
       case 'home':          return <Home setPage={nav} />;
       case 'dashboard':     return <Dashboard setPage={nav} />;
+      case 'agent':         return <PlannerAgent setPage={nav} />;
       case 'checklist':     return <Checklist />;
       case 'budget':        return <Budget />;
       case 'guests':        return <Guests />;
