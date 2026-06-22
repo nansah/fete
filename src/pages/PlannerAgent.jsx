@@ -1,110 +1,43 @@
-import { useMemo, useState } from 'react';
-import { Bot, Calendar, CheckSquare, Send, Sparkles, Wand2 } from 'lucide-react';
+import { useState } from 'react';
+import { Bot, Calendar, CheckSquare, Loader, Send, Sparkles, Wand2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-
-const DEFAULT_PHASES = [
-  '12-9 Months Before',
-  '8-6 Months Before',
-  '5-3 Months Before',
-  '2-1 Months Before',
-  'Final Month',
-];
-
-const COMMON_TASKS = {
-  wedding: [
-    'Confirm ceremony and reception timeline',
-    'Book photographer and videographer',
-    'Finalize guest list and mailing addresses',
-    'Schedule menu tasting with caterer',
-    'Create seating chart draft',
-  ],
-  birthday: [
-    'Choose party theme and color palette',
-    'Book venue or confirm home setup plan',
-    'Order cake and dessert table items',
-    'Send invitations to guests',
-    'Plan music, activities, and party flow',
-  ],
-  corporate: [
-    'Confirm event goals and run of show',
-    'Book venue and A/V support',
-    'Create attendee registration list',
-    'Confirm catering and dietary needs',
-    'Prepare speaker or sponsor materials',
-  ],
-  shower: [
-    'Choose shower theme and decor direction',
-    'Build guest list with host approvals',
-    'Send invitations and registry details',
-    'Plan games, gifts, and activity flow',
-    'Confirm menu and dessert order',
-  ],
-  default: [
-    'Confirm event date, venue, and guest count',
-    'Build vendor shortlist and collect quotes',
-    'Send invitations or save-the-dates',
-    'Create day-of timeline',
-    'Review budget and priority items',
-  ],
-};
 
 const STARTER_MESSAGES = [
   {
     role: 'agent',
-    text: 'Hi, I am your Fete planning agent. Tell me what changed or what you want handled, and I can update your event details or checklist right here.',
+    text: 'Hi, I am your Fete planning chatbot. Ask me planning questions, talk through ideas, or tell me what to update in your event and checklist.',
   },
 ];
 
-function cleanValue(value) {
-  return value
-    .replace(/[.!?]+$/g, '')
-    .replace(/^["']|["']$/g, '')
-    .trim();
-}
-
-function formatDateInput(value) {
-  const trimmed = cleanValue(value);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) return '';
-  const yyyy = parsed.getFullYear();
-  const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-  const dd = String(parsed.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
-
 function inferPhase(text) {
   const lower = text.toLowerCase();
-  if (/venue|budget|vision|guest list|planner|date/.test(lower)) return DEFAULT_PHASES[0];
-  if (/vendor|photo|video|cater|flor|music|dj|invitation|save/.test(lower)) return DEFAULT_PHASES[1];
-  if (/menu|rental|decor|attire|transport|hotel|registry/.test(lower)) return DEFAULT_PHASES[2];
-  if (/seating|timeline|rsvp|final count|license|fitting/.test(lower)) return DEFAULT_PHASES[3];
-  if (/confirm|pickup|payment|pack|rehears|day-of|final/.test(lower)) return DEFAULT_PHASES[4];
+  if (/venue|budget|vision|guest list|planner|date/.test(lower)) return '12-9 Months Before';
+  if (/vendor|photo|video|cater|flor|music|dj|invitation|save/.test(lower)) return '8-6 Months Before';
+  if (/menu|rental|decor|attire|transport|hotel|registry/.test(lower)) return '5-3 Months Before';
+  if (/seating|timeline|rsvp|final count|license|fitting/.test(lower)) return '2-1 Months Before';
+  if (/confirm|pickup|payment|pack|rehears|day-of|final/.test(lower)) return 'Final Month';
   return 'General Planning';
 }
 
-function splitTasks(raw) {
-  return raw
-    .split(/\n|;|,(?=\s)|\s+\+\s+/)
-    .map(task => cleanValue(task.replace(/^(and|also)\s+/i, '')))
-    .filter(Boolean);
+function cleanValue(value) {
+  return String(value || '').replace(/[.!?]+$/g, '').replace(/^["']|["']$/g, '').trim();
 }
 
-function pickCommonTasks(type = '') {
-  const lower = type.toLowerCase();
-  if (lower.includes('wedding')) return COMMON_TASKS.wedding;
-  if (lower.includes('birthday')) return COMMON_TASKS.birthday;
-  if (lower.includes('corporate')) return COMMON_TASKS.corporate;
-  if (lower.includes('shower')) return COMMON_TASKS.shower;
-  return COMMON_TASKS.default;
-}
-
-function getMatch(text, patterns) {
-  for (const pattern of patterns) {
-    const match = text.match(pattern);
-    if (match?.[1]) return cleanValue(match[1]);
+function fallbackReply(text) {
+  const lower = text.toLowerCase();
+  if (/budget|cost|spend/.test(lower)) {
+    return 'A good budget approach is to pick your top three priorities first, then protect those numbers before trimming nice-to-haves. Venue, food, and photo/video usually need the clearest guardrails.';
   }
-  return '';
+  if (/timeline|schedule|run of show|day of/.test(lower)) {
+    return 'Start with the fixed moments first: guest arrival, ceremony or main program, food service, speeches, entertainment, and end time. Then add setup, vendor arrivals, photos, transitions, and buffer time.';
+  }
+  if (/vendor|photographer|cater|florist|dj|venue/.test(lower)) {
+    return 'When comparing vendors, ask about availability, package details, setup/breakdown, payment schedule, cancellation terms, overtime fees, and what they need from the venue.';
+  }
+  if (/guest|rsvp|invite|invitation/.test(lower)) {
+    return 'For guests, the cleanest system is one master list with RSVP status, meal needs, plus-ones, table notes, and contact info. Give yourself a firm RSVP deadline with one follow-up window.';
+  }
+  return 'I can answer planning questions and help update your event. Try asking about budget, timeline, vendors, invitations, etiquette, decor ideas, or what to do next.';
 }
 
 export default function PlannerAgent({ setPage }) {
@@ -113,15 +46,16 @@ export default function PlannerAgent({ setPage }) {
     setEvents,
     checklists,
     setChecklists,
+    eventNotes,
     setEventNotes,
     showToast,
   } = useApp();
   const [messages, setMessages] = useState(STARTER_MESSAGES);
   const [input, setInput] = useState('');
+  const [thinking, setThinking] = useState(false);
 
   const list = activeEvent ? checklists[activeEvent.id] || [] : [];
   const doneCount = list.filter(task => task.done).length;
-  const suggestedTasks = useMemo(() => pickCommonTasks(activeEvent?.type), [activeEvent?.type]);
 
   if (!activeEvent) {
     return (
@@ -129,7 +63,7 @@ export default function PlannerAgent({ setPage }) {
         <div className="card empty-state">
           <Bot size={40} />
           <h3>No event selected</h3>
-          <p>Create or select an event so your planning agent has something to update.</p>
+          <p>Create or select an event so your planning agent has something to help with.</p>
         </div>
       </div>
     );
@@ -143,22 +77,32 @@ export default function PlannerAgent({ setPage }) {
 
   function addTasks(tasks) {
     const now = Date.now();
-    const newTasks = tasks.map((task, index) => ({
-      id: `agent_${now}_${index}`,
-      text: task,
-      phase: inferPhase(task),
-      done: false,
-    }));
+    const newTasks = tasks
+      .filter(task => task?.text || typeof task === 'string')
+      .map((task, index) => {
+        const text = typeof task === 'string' ? task : task.text;
+        return {
+          id: `agent_${now}_${index}`,
+          text,
+          phase: task.phase || inferPhase(text),
+          done: false,
+        };
+      });
+
+    if (!newTasks.length) return 0;
+
     setChecklists(prev => ({
       ...prev,
       [activeEvent.id]: [...(prev[activeEvent.id] || []), ...newTasks],
     }));
-    return newTasks;
+
+    return newTasks.length;
   }
 
   function completeMatchingTask(query) {
     const lower = query.toLowerCase();
     let matched = '';
+
     setChecklists(prev => {
       const current = prev[activeEvent.id] || [];
       const next = current.map(task => {
@@ -170,12 +114,14 @@ export default function PlannerAgent({ setPage }) {
       });
       return { ...prev, [activeEvent.id]: next };
     });
+
     return matched;
   }
 
   function removeMatchingTask(query) {
     const lower = query.toLowerCase();
     let matched = '';
+
     setChecklists(prev => {
       const current = prev[activeEvent.id] || [];
       const next = current.filter(task => {
@@ -185,148 +131,98 @@ export default function PlannerAgent({ setPage }) {
       });
       return { ...prev, [activeEvent.id]: next };
     });
+
     return matched;
   }
 
-  function buildResponse(text) {
-    const lower = text.toLowerCase();
-    const updates = {};
-    const notes = [];
-
-    const venue = getMatch(text, [
-      /(?:venue|location)\s+(?:is|to|at|as)\s+(.+)/i,
-      /(?:move|change)\s+(?:the\s+)?(?:venue|location)\s+to\s+(.+)/i,
-    ]);
-    if (venue) {
-      updates.venue = venue;
-      notes.push(`Venue set to ${venue}.`);
-    }
-
-    const dateText = getMatch(text, [
-      /(?:date|event date)\s+(?:is|to|for|on)\s+([A-Za-z0-9,\s/-]+)/i,
-      /(?:move|change|reschedule)\s+(?:the\s+)?(?:date|event)\s+to\s+([A-Za-z0-9,\s/-]+)/i,
-    ]);
-    if (dateText) {
-      const date = formatDateInput(dateText);
-      if (date) {
-        updates.date = date;
-        notes.push(`Date updated to ${date}.`);
-      } else {
-        notes.push('I saw a date change, but I could not read the date. Try a format like 2026-07-12.');
-      }
-    }
-
-    const guestCount = getMatch(text, [
-      /(?:guest count|guests|people|attendees)\s+(?:is|to|at|around)?\s*(\d+)/i,
-      /(\d+)\s+(?:guests|people|attendees)/i,
-    ]);
-    if (guestCount) {
-      updates.guestCount = Number(guestCount);
-      notes.push(`Guest count updated to ${guestCount}.`);
-    }
-
-    const budget = getMatch(text, [
-      /(?:budget)\s+(?:is|to|at|around)?\s*\$?([\d,]+)/i,
-      /\$([\d,]+)\s+(?:budget|total budget)/i,
-    ]);
-    if (budget) {
-      const amount = Number(budget.replace(/,/g, ''));
-      if (amount > 0) {
-        updates.budget = amount;
-        notes.push(`Budget updated to $${amount.toLocaleString()}.`);
-      }
-    }
-
-    const type = getMatch(text, [
-      /(?:event type|type)\s+(?:is|to|as)\s+(.+)/i,
-      /(?:make this|this is)\s+(?:a|an)\s+(.+?)\s+event/i,
-    ]);
-    if (type) {
-      updates.type = type;
-      notes.push(`Event type updated to ${type}.`);
-    }
-
-    const name = getMatch(text, [
-      /(?:event name|name)\s+(?:is|to|as)\s+(.+)/i,
-      /(?:rename)\s+(?:the\s+)?event\s+to\s+(.+)/i,
-    ]);
-    if (name) {
-      updates.name = name;
-      notes.push(`Event name updated to ${name}.`);
-    }
-
-    if (Object.keys(updates).length) updateEvent(updates);
-
-    const note = getMatch(text, [
-      /(?:note|remember)\s*:?\s+(.+)/i,
-      /(?:add)\s+(?:this\s+)?(?:to\s+)?(?:notes?)\s*:?\s+(.+)/i,
-    ]);
-    if (note) {
-      setEventNotes(prev => ({
-        ...prev,
-        [activeEvent.id]: `${prev[activeEvent.id] || ''}${prev[activeEvent.id] ? '\n' : ''}${note}`,
-      }));
-      notes.push('Added that to event notes.');
-    }
-
-    const addMatch = text.match(/(?:add|create|put)\s+(?:these\s+)?(?:tasks?|checklist items?)\s*:?\s+(.+)/i);
-    if (addMatch?.[1]) {
-      const tasks = splitTasks(addMatch[1]);
-      if (tasks.length) {
-        addTasks(tasks);
-        notes.push(`Added ${tasks.length} checklist item${tasks.length === 1 ? '' : 's'}.`);
-      }
-    }
-
-    const doneMatch = text.match(/(?:mark|set)\s+(.+?)\s+(?:as\s+)?(?:done|complete|completed)/i);
-    if (doneMatch?.[1]) {
-      const matched = completeMatchingTask(cleanValue(doneMatch[1]));
-      notes.push(matched ? `Marked "${matched}" complete.` : 'I could not find a matching task to mark complete.');
-    }
-
-    const removeMatch = text.match(/(?:remove|delete)\s+(?:task\s+)?(.+)/i);
-    if (removeMatch?.[1] && !lower.includes('event')) {
-      const matched = removeMatchingTask(cleanValue(removeMatch[1]));
-      notes.push(matched ? `Removed "${matched}" from the checklist.` : 'I could not find a matching task to remove.');
-    }
-
-    if (/suggest|what should|next steps|common tasks|plan/i.test(text)) {
-      const added = addTasks(suggestedTasks);
-      notes.push(`I added ${added.length} common next steps for this kind of event.`);
-    }
-
-    if (/summary|status|progress/i.test(text)) {
-      const remaining = list.length - doneCount;
-      notes.push(`${activeEvent.name} has ${list.length} checklist item${list.length === 1 ? '' : 's'}, with ${doneCount} complete and ${remaining} remaining.`);
-    }
-
-    if (!notes.length) {
-      return 'I can help update details and checklist items. Try: "change the venue to The Loft", "add tasks: book florist, send invitations", or "mark invitations done".';
-    }
-
-    showToast('Planner updated');
-    return notes.join(' ');
+  function addNote(text) {
+    setEventNotes(prev => ({
+      ...prev,
+      [activeEvent.id]: `${prev[activeEvent.id] || ''}${prev[activeEvent.id] ? '\n' : ''}${text}`,
+    }));
   }
 
-  function sendMessage(nextText = input) {
+  function applyActions(actions = []) {
+    let changeCount = 0;
+
+    actions.forEach(action => {
+      if (!action || !action.type) return;
+
+      if (action.type === 'updateEvent' && action.patch) {
+        updateEvent(action.patch);
+        changeCount += 1;
+      }
+
+      if (action.type === 'addTasks' && Array.isArray(action.tasks)) {
+        changeCount += addTasks(action.tasks);
+      }
+
+      if (action.type === 'completeTask' && action.query) {
+        if (completeMatchingTask(cleanValue(action.query))) changeCount += 1;
+      }
+
+      if (action.type === 'removeTask' && action.query) {
+        if (removeMatchingTask(cleanValue(action.query))) changeCount += 1;
+      }
+
+      if (action.type === 'addNote' && action.text) {
+        addNote(action.text);
+        changeCount += 1;
+      }
+    });
+
+    if (changeCount) showToast('Planner updated');
+  }
+
+  async function getAgentReply(text, nextMessages) {
+    try {
+      const res = await fetch('/api/planner-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          event: activeEvent,
+          checklist: list,
+          notes: eventNotes[activeEvent.id] || '',
+          recentMessages: nextMessages.map(message => ({
+            role: message.role,
+            text: message.text,
+          })),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || 'Planner chat failed');
+
+      applyActions(data.actions);
+      return data.reply;
+    } catch (err) {
+      return fallbackReply(text);
+    }
+  }
+
+  async function sendMessage(nextText = input) {
     const text = nextText.trim();
-    if (!text) return;
+    if (!text || thinking) return;
+
     setInput('');
-    const response = buildResponse(text);
-    setMessages(prev => [
-      ...prev,
-      { role: 'user', text },
-      { role: 'agent', text: response },
-    ]);
+    const userMessage = { role: 'user', text };
+    const nextMessages = [...messages, userMessage];
+    setMessages(nextMessages);
+    setThinking(true);
+
+    const reply = await getAgentReply(text, nextMessages);
+    setMessages(prev => [...prev, { role: 'agent', text: reply }]);
+    setThinking(false);
   }
 
   return (
     <div className="page-content planner-agent-page">
       <div className="planner-agent-hero">
         <div>
-          <span className="tag">AI Planning Agent</span>
-          <h2>Talk through the plan</h2>
-          <p>Update event details, add checklist items, mark work complete, or ask for common next steps.</p>
+          <span className="tag">AI Planning Chatbot</span>
+          <h2>Ask anything about the event</h2>
+          <p>Get answers, talk through decisions, draft ideas, and update event details or checklist tasks when you want.</p>
         </div>
         <div className="planner-agent-stats">
           <div>
@@ -356,15 +252,20 @@ export default function PlannerAgent({ setPage }) {
                 {message.text}
               </div>
             ))}
+            {thinking && (
+              <div className="planner-message agent">
+                <span className="planner-thinking"><Loader size={14} /> Thinking...</span>
+              </div>
+            )}
           </div>
 
           <div className="planner-quick-actions">
             {[
-              'Suggest next steps',
-              'What is my progress?',
-              'Add tasks: confirm catering, finalize timeline',
+              'What should I focus on this week?',
+              'How should I structure the day-of timeline?',
+              'Add tasks for vendor follow-ups',
             ].map(action => (
-              <button key={action} type="button" onClick={() => sendMessage(action)}>
+              <button key={action} type="button" onClick={() => sendMessage(action)} disabled={thinking}>
                 {action}
               </button>
             ))}
@@ -380,9 +281,10 @@ export default function PlannerAgent({ setPage }) {
             <input
               value={input}
               onChange={event => setInput(event.target.value)}
-              placeholder="Tell the agent what changed..."
+              placeholder="Ask a question or tell the agent what to update..."
+              disabled={thinking}
             />
-            <button type="submit" aria-label="Send message">
+            <button type="submit" aria-label="Send message" disabled={thinking}>
               <Send size={18} />
             </button>
           </form>
@@ -405,11 +307,11 @@ export default function PlannerAgent({ setPage }) {
           <div className="card planner-summary-card">
             <div className="planner-card-title">
               <Wand2 size={16} />
-              Common Requests
+              Try Asking
             </div>
-            <button onClick={() => sendMessage('Change the venue to The Garden Room')}>Change venue</button>
-            <button onClick={() => sendMessage('Guest count to 85')}>Update guest count</button>
-            <button onClick={() => sendMessage('Add tasks: send invitations, book photographer')}>Add checklist tasks</button>
+            <button onClick={() => sendMessage('What are the most important things I should do next?')} disabled={thinking}>Next steps</button>
+            <button onClick={() => sendMessage('What questions should I ask my venue?')} disabled={thinking}>Venue questions</button>
+            <button onClick={() => sendMessage('Help me think through my budget priorities.')} disabled={thinking}>Budget advice</button>
             <button onClick={() => setPage?.('checklist')}>Open checklist</button>
           </div>
         </aside>

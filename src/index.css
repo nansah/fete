@@ -571,6 +571,15 @@ a { text-decoration: none; }
   color: #fff;
   border-bottom-right-radius: 5px;
 }
+.planner-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+.planner-thinking svg {
+  animation: spin 1s linear infinite;
+}
 .planner-quick-actions {
   display: flex;
   gap: 8px;
@@ -587,6 +596,12 @@ a { text-decoration: none; }
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 600;
+}
+.planner-quick-actions button:disabled,
+.planner-summary-card button:disabled,
+.planner-chat-input button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 .planner-chat-input {
   padding: 16px;
